@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HUSH · Campus Walkthrough 1:70 — WebXR proto-twin</title>
+<meta name="description" content="HUSH — a ceiling that listens. A first-person WebXR walkthrough of a campus at 1:70, where a kinetic felt canopy senses voices and blooms. Desktop webcam hand tracking, Meta Quest 3 hand tracking.">
+<meta name="theme-color" content="#111723">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23111723%22/%3E%3Cpath d=%22M32 14 L46 32 L32 50 L18 32Z%22 fill=%22%238F8A80%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%227%22 fill=%22%23F2A541%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=3">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body data-mode="model">
+<canvas id="c"></canvas>
+
+<!-- ================= INTRO ================= -->
+<section id="intro">
+  <div class="in">
+    <div class="meta">Experimental Workshop · Assignment 02 · Revision v3<br>Parametric proto-twin → immersive walkthrough · <b>Hamza Şen</b></div>
+    <h1>HUSH<em>.</em></h1>
+    <p class="sub">Campus walkthrough · model 1:70 · walk 1:1</p>
+    <p class="lead">A ceiling that listens — now in four buildings. Start at the 1:70 campus model, point at a building and step inside at full scale. Speak, and the felt petals above you bloom.</p>
+    <div class="go">
+      <button class="big vr-only" id="b-vr" hidden><b>Enter VR</b><small>Meta Quest 3 · hand tracking</small></button>
+      <button class="big" id="b-start-hands"><b>Start · webcam hands</b><small>desktop · pinch, palm, fist</small></button>
+      <button class="big ghost" id="b-start-mouse"><b>Start · mouse &amp; keyboard</b><small>click · drag · WASD</small></button>
+    </div>
+    <div class="go small">
+      <button class="pill" id="b-mic0">🎙 Enable microphone (recommended)</button>
+      <span id="vr-status">Checking for a VR headset…</span>
+      <a class="pill" href="field.html" style="text-decoration:none;border-color:#F2A541;color:#F2A541">✦ New: HUSH Field — a space built by sound →</a>
+    </div>
+    <div class="cols">
+      <div><span>01</span><b>Library</b>quiet study · 16 people</div>
+      <div><span>02</span><b>Dining Hall</b>lunch rush · 56 people</div>
+      <div><span>03</span><b>Event Hall</b>evening · 78 people · v3 hub light</div>
+      <div><span>04</span><b>Voice Lab</b>your voice only · failure tests</div>
+    </div>
+    <p class="fine">Quest 3: open this page in Meta Quest Browser, tap <i>Enable microphone</i>, then <i>Enter VR</i>. Hands: Settings → Movement tracking → Hand tracking. Microphone and camera are analysed on this device only — nothing is recorded or uploaded.</p>
+  </div>
+</section>
+
+<!-- ================= HUD ================= -->
+<div id="hud">
+  <div id="tl"><div id="mode">MODEL · 1:70</div><div id="where"></div>
+    <div id="mic"><span>VOICE</span><i><em id="micbar"></em></i><b id="micdb">—</b></div></div>
+  <div id="live"></div>
+  <canvas id="mini" width="248" height="184" title="Click to travel"></canvas>
+  <nav id="ctrl">
+    <button data-act="map"><b>Walk 1:1</b><small>M</small></button>
+    <button data-act="next"><b>Next building</b><small>N · 1–4</small></button>
+    <button data-act="voice"><b>Hold: voice</b><small>V</small></button>
+    <button data-act="mic"><b>Mic</b><small>live level</small></button>
+    <button data-act="cal"><b>Calibrate</b><small>quiet ≈ 40 dB</small></button>
+    <button data-act="people"><b>✚ Add talker</b><small>T · click floor</small></button>
+    <button data-act="loud"><b>✚ Loud talker</b><small>Y</small></button>
+    <button data-act="empty"><b>Empty room</b><small>C</small></button>
+    <button data-act="refill"><b>Reset people</b><small>B</small></button>
+    <button data-act="fast"><b>Fast response</b><small>J · demo</small></button>
+    <button data-act="parts"><b>Sound particles</b><small>K</small></button>
+    <button data-act="xray"><b>Sound X-ray</b><small>X</small></button>
+    <button data-act="listen"><b>Listen A/B</b><small>L · canopy off</small></button>
+    <button data-act="roofs"><b>Roofs</b><small>R</small></button>
+    <button data-act="guide"><b>Guide voice</b><small>G</small></button>
+    <button data-act="hands"><b>Webcam hands</b><small>MediaPipe</small></button>
+    <button data-act="vr" class="vr-only" hidden><b>Enter VR</b><small>Quest</small></button>
+    <a data-act="field" href="field.html" style="text-decoration:none"><button><b>✦ Field</b><small>abstract</small></button></a>
+    <button data-act="help"><b>?</b><small>H</small></button>
+  </nav>
+  <div id="camwrap"><canvas id="prev" width="224" height="168"></canvas><video id="vid" playsinline muted></video><div id="gest">—</div>
+    <ul><li><b>Pinch</b> click · enter</li><li><b>Pinch + move</b> look</li><li><b>Open palm</b> walk / steer</li><li><b>Fist 1 s</b> model ↔ walk</li></ul></div>
+  <div id="cursor"><i></i></div>
+  <div id="toast"></div>
+</div>
+
+<!-- ================= HELP ================= -->
+<div id="help"><div class="card">
+  <button data-close class="x">×</button>
+  <h3>How to explore</h3>
+  <div class="hg">
+    <div><h4>Mouse &amp; keyboard</h4><p><b>Click</b> a building on the model to step in · <b>drag</b> to look · <b>WASD / arrows</b> walk · <b>Shift</b> run · <b>click the floor</b> to teleport · <b>wheel</b> zoom (model) · <b>M</b> model ↔ walk · <b>1–4</b> buildings · <b>P</b> plaza · <b>V</b> hold = your voice · <b>C</b> empty the room · <b>T</b> / <b>Y</b> place talker / loud talker (click the floor, click a person to remove) · <b>B</b> reset people · <b>J</b> fast response · <b>K</b> sound particles · <b>X</b> sound X-ray · <b>L</b> listen without canopy · <b>R</b> roofs · <b>F</b> fullscreen</p></div>
+    <div><h4>Webcam hands</h4><p>One hand, palm to the camera. <b>Pinch</b> = click (enter a building, press a panel, teleport). <b>Pinch and move</b> = look around. <b>Open palm</b> = walk forward, move the hand left/right to steer. <b>Fist for 1 s</b> = switch between model 1:70 and walk 1:1.</p></div>
+    <div><h4>Meta Quest 3</h4><p><b>Point and pinch</b> (or trigger) a building on the model to step in; pinch the floor to teleport; pinch panel buttons. <b>Left palm up</b> = menu (model/walk, mic, calibrate, X-ray, listen A/B, add people, empty room). With <i>Add talker</i> on, pinch the floor to place a person, pinch a person to remove them. Controllers: left stick move, right stick snap-turn, <b>A</b> hold = voice, <b>B/Y</b> model ↔ walk, <b>X</b> X-ray.</p></div>
+    <div><h4>What you see</h4><p>Petal colour: <i class="c" style="background:#8F8A80"></i>rest <i class="c" style="background:#4EBE96"></i>absorb <i class="c" style="background:#F2A541"></i>hush + amber cue <i class="c" style="background:#5B8DEF"></i>light-limited <i class="c" style="background:#FF5046"></i>fallback (dead mic) <i class="c" style="background:#eee"></i>safe (power cut). People turn coral when the level at their ear is above 65 dB. <b>Sound particles</b>: every voice emits light dots (yours are amber); walls bounce them, open felt catches them (the hub flashes white). With <i>Listen A/B</i> on, nothing is caught — that is the hard room.</p></div>
+  </div>
+  <p class="fine">All acoustics are the proto-twin's illustrative model (Sabine RT₆₀, direct + reverberant field, Lombard effect). Sounds are synthesized; the reverb length follows the live RT₆₀.</p>
+</div></div>
+
+<script type="module" src="js/main.js?v=3"></script>
+</body>
+</html>

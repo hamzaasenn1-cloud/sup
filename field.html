@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HUSH · Field — a space built by sound (WebXR)</title>
+<meta name="description" content="HUSH Field: an abstract WebXR space with no building. Voices send pulses through a lattice of felt panels; panels unfold into ceilings and walls around every voice.">
+<meta name="theme-color" content="#121826">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23121826%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2218%22 fill=%22none%22 stroke=%22%23F2A541%22 stroke-width=%224%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%225%22 fill=%22%23F2A541%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=3">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<section id="intro">
+  <div class="in">
+    <div class="meta">Experimental Workshop · Assignment 02 · Revision v3 · <b>Hamza Şen</b><br>HUSH, second scene · abstract field</div>
+    <h1>FIELD<em>.</em></h1>
+    <p class="sub">No building. The voice draws the room.</p>
+    <p class="lead">A lattice of felt panels waits folded overhead. Every voice sends pulses through the field: where a pulse passes, panels unfold. Loud becomes a ceiling, the edge of a voice drops into walls. Walk while you talk and a corridor follows you. When two voices meet, their rooms merge.</p>
+    <div class="go">
+      <button class="big vr-only" id="b-vr" hidden><b>Enter VR</b><small>Meta Quest 3 · hand tracking</small></button>
+      <button class="big" id="b-start-hands"><b>Start · webcam hands</b><small>pinch · palm · drag</small></button>
+      <button class="big ghost" id="b-start-mouse"><b>Start · mouse &amp; keyboard</b><small>WASD · drag · hold V</small></button>
+    </div>
+    <div class="go small">
+      <button class="pill" id="b-mic0">🎙 Enable microphone (recommended)</button>
+      <span id="vr-status">Checking for a VR headset…</span>
+      <a class="pill" href="index.html" style="text-decoration:none">← HUSH Campus (1:70 / 1:1)</a>
+    </div>
+    <div class="cols">
+      <div><span>01</span><b>Pulse</b>each voice sends rings through the field</div>
+      <div><span>02</span><b>Unfold</b>panels open where a pulse passes</div>
+      <div><span>03</span><b>Enclose</b>loud → ceiling · edge → walls</div>
+      <div><span>04</span><b>Merge</b>voices that meet share one room</div>
+    </div>
+    <p class="fine">The microphone is analysed for level only, on this device. Nothing is recorded. Quest 3: tap <i>Enable microphone</i> first, then <i>Enter VR</i>; turn your left palm up for the menu.</p>
+  </div>
+</section>
+
+<div id="hud">
+  <div id="tl"><div id="mode">FIELD · 1:1</div><div id="where">a space built by sound</div>
+    <div id="mic"><span>VOICE</span><i><em id="micbar"></em></i><b id="micdb">—</b></div></div>
+  <div id="live"></div>
+  <nav id="ctrl">
+    <button data-act="voice"><b>Hold: voice</b><small>V</small></button>
+    <button data-act="mic"><b>Mic</b><small>live level</small></button>
+    <button data-act="cal"><b>Calibrate</b><small>quiet ≈ 40 dB</small></button>
+    <button data-act="walkers"><b>Walkers</b><small>N</small></button>
+    <button data-act="talker"><b>✚ Add talker</b><small>T · click floor</small></button>
+    <button data-act="loud"><b>✚ Loud talker</b><small>Y</small></button>
+    <button data-act="clear"><b>Clear talkers</b><small>C</small></button>
+    <button data-act="trail"><b>Memory</b><small>R · 2.5s</small></button>
+    <button data-act="pulses"><b>Pulses</b><small>P</small></button>
+    <button data-act="hands"><b>Webcam hands</b><small>MediaPipe</small></button>
+    <button data-act="vr" class="vr-only" hidden><b>Enter VR</b><small>Quest</small></button>
+    <button data-act="campus"><b>← Campus</b><small>1:70 / 1:1</small></button>
+    <button data-act="help"><b>?</b><small>H</small></button>
+  </nav>
+  <div id="camwrap"><canvas id="prev" width="224" height="168"></canvas><video id="vid" playsinline muted></video><div id="gest">—</div>
+    <ul><li><b>Pinch</b> click / place</li><li><b>Pinch + move</b> look</li><li><b>Open palm</b> walk / steer</li></ul></div>
+  <div id="cursor"><i></i></div>
+  <div id="toast"></div>
+</div>
+
+<div id="help"><div class="card">
+  <button data-close class="x">×</button>
+  <h3>HUSH · Field</h3>
+  <div class="hg">
+    <div><h4>The idea</h4><p>The canopy is no longer inside a building: it <b>is</b> the building. Each voice emits pulses (rings). A panel that a pulse reaches remembers the level it heard (fast attack, slow release = <b>memory</b>). Above the threshold it unfolds into a <b>ceiling</b> (bigger, lower and warmer where it is louder). Where the level falls back through the threshold, the panels drop into <b>walls</b>, turned along the edge of the voice. The result is a room the size of the voice.</p></div>
+    <div><h4>Try</h4><p><b>Hold V</b> or switch on the <b>mic</b> and talk: a room grows around you. <b>Walk while talking</b>: a corridor follows you and closes behind you (longer with <b>Memory</b> 6 s). <b>Walkers</b>: three people wander and talk, and their rooms merge when they meet. <b>✚ Add talker</b>: click the floor to place voices and compose a space; click one to remove it.</p></div>
+    <div><h4>Desktop</h4><p><b>WASD</b> walk · <b>drag</b> look · <b>click floor</b> teleport (or place with the tool) · <b>V</b> voice · <b>N</b> walkers · <b>T/Y</b> add talker / loud · <b>C</b> clear · <b>R</b> memory · <b>P</b> pulses · <b>F</b> fullscreen. Webcam: pinch = click, pinch + move = look, open palm = walk.</p></div>
+    <div><h4>Quest 3</h4><p>Pinch the floor to teleport · <b>left palm up</b> = menu · controllers: left stick move, right stick turn, <b>A</b> hold = voice, <b>B/Y</b> walkers on/off, <b>X</b> pulses.</p></div>
+  </div>
+  <p class="fine">Level model: Lp = Lw − 11 − 20·log₁₀(r) (free field, the panel plane at 3.5 m). Ceiling threshold 52 dB. Pulses travel at a slowed 7.5 m/s so that you can watch them.</p>
+</div></div>
+
+<script type="module" src="js/field.js?v=3"></script>
+</body>
+</html>
